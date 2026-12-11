@@ -40,6 +40,7 @@ class GPURiskSnapshot:
     gold_nasdaq_corr: float
     vram_used_mb: float
     compute_ms: float
+    cvar_throttle_mult: float = 1.0
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -67,9 +68,9 @@ class GPURegimeAndMonteCarloScanner:
         symbol_weights: dict[str, float],
         total_equity_usd: float,
     ) -> GPURiskSnapshot:
-        """Run 16,384-path correlated Monte-Carlo VaR/CVaR + Mahalanobis turbulence on GPU."""
+        """Run 16,384-path correlated Monte-Carlo VaR/CVaR + Mahalanobis turbulence on GPU (up to 4 assets incl. BTCUSDT)."""
         t0 = time.perf_counter()
-        symbols = ["XAUUSDr", "US500r", "USTECr"]
+        symbols = ["XAUUSDr", "US500r", "USTECr", "BTCUSDT"]
         ret_series: list[np.ndarray] = []
         valid_weights: list[float] = []
 
@@ -182,6 +183,7 @@ class GPURegimeAndMonteCarloScanner:
 
         cvar_usd = round(float(total_equity_usd) * (cvar_99 / 100.0), 2)
         regime = self._classify_regime_uz(turb_raw, cvar_99)
+        cvar_throttle = self.compute_cvar_throttle_mult(cvar_99, turb_raw)
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
 
         return GPURiskSnapshot(
@@ -199,7 +201,15 @@ class GPURegimeAndMonteCarloScanner:
             gold_nasdaq_corr=round(gold_nas_corr, 3),
             vram_used_mb=self._current_vram_mb(),
             compute_ms=elapsed_ms,
+            cvar_throttle_mult=round(cvar_throttle, 4),
         )
+
+    @staticmethod
+    def compute_cvar_throttle_mult(cvar_99_pct: float, turbulence_index: float, cvar_target_pct: float = 2.5) -> float:
+        """Section 5.2: Dynamic CVaR throttle multiplier in {0.0} U [0.25, 1.00]."""
+        if float(cvar_99_pct) >= 4.5 or float(turbulence_index) >= 5.0:
+            return 0.0
+        return float(max(0.25, min(1.0, float(cvar_target_pct) / max(float(cvar_99_pct), 1e-6))))
 
     def _current_vram_mb(self) -> float:
         if _HAS_TORCH and self.cuda_active:

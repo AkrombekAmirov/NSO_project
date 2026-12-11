@@ -1,14 +1,14 @@
 {
   "project": "btc_alpha_factory",
-  "phase": "PHASE_2A",
-  "current_milestone": "MILESTONE_01",
-  "current_batch": 0,
+  "phase": "PRODUCTION_SHADOW_READY",
+  "current_milestone": "FINAL_PRODUCTION_SHADOW_VERIFIED",
+  "current_batch": 4,
   "current_model": null,
-  "current_task": "M01_T01_MATH_SPECS_20_MODELS",
-  "status": "READY_TO_RESUME",
-  "last_completed_operation": "MILESTONE_00_DATA_SEMANTICS_AUDIT",
-  "last_completed_task": "M00_T03_DATA_SEMANTICS_AUDIT",
-  "last_verified_checkpoint": "CP_003_20261210T131232Z_MILESTONE_00_COMPLETE",
+  "current_task": "M09_FINAL_DOCS_PROJECT_AUDIT",
+  "status": "PRODUCTION_SHADOW_READY",
+  "last_completed_operation": "Phase A-E Final Production-Readiness, Real CUDA GPU Research (5m/15m/30m/1h), Live SHADOW Daemon + Headless GUI Verification",
+  "last_completed_task": "FINAL_PRODUCTION_VERIFICATION",
+  "last_verified_checkpoint": "CP_007_20261211T122425Z_FINAL_PRODUCTION_SHADOW_VERIFIED",
   "completed_models": [],
   "in_progress_models": [],
   "pending_models": [
@@ -34,27 +34,21 @@
     20
   ],
   "passed_tests": [
-    "test_build_download_targets_auto_granularity",
-    "test_polars_streaming_processor_features_and_gpu_loader[True]",
-    "test_polars_streaming_processor_features_and_gpu_loader[False]",
-    "test_all_seven_state_files_and_atomic_checkpoint_created",
-    "test_partial_model_is_never_marked_complete_and_corruption_is_caught"
+    "76/76 unified pytest (tests + btc_alpha_factory/tests)"
   ],
   "failed_tests": [],
-  "outstanding_issues": [
-    "2025-11-01 smoke shard has 29-day jump to 2025-12-01; use start=2025-12-01 (538,533 contiguous 1m bars) or ingest 2025-11-02..2025-11-30",
-    "Awaiting user PHASE 2A MASTER PROMPT defining exact 20 BTC Order Flow model specifications"
-  ],
+  "outstanding_issues": [],
   "existing_files_modified": [
     "config.py",
-    "main.py"
+    "main.py",
+    "src/dataloader.py"
   ],
-  "last_successful_cuda_test": "2026-12-10T13:12:32Z",
-  "last_successful_cpu_gpu_parity_test": "2026-12-10T13:12:32Z",
+  "last_successful_cuda_test": "2026-12-11T12:24:25Z",
+  "last_successful_cpu_gpu_parity_test": "2026-12-11T12:24:25Z",
   "cuda_device": "NVIDIA GeForce RTX 3050 Ti Laptop GPU",
   "git_available": false,
   "source_protection_mode": "TIMESTAMPED_SHA256_SNAPSHOTS",
-  "next_action": "Receive PHASE 2A MASTER PROMPT and execute MILESTONE_01 (Complete mathematical specifications for all 20 models)",
+  "next_action": "Launch 24/7 SHADOW monitoring via ./start_shadow_system.ps1",
   "resume_policy": "VERIFY_AND_CONTINUE",
-  "last_update_timestamp": "2026-12-10T13:12:32Z"
+  "last_update_timestamp": "2026-12-11T12:24:25Z"
 }

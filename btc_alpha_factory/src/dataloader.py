@@ -20,6 +20,49 @@ except Exception:  # pragma: no cover
     torch = None  # type: ignore[assignment]
     _HAS_TORCH = False
 
+TIMEFRAME_BAR_MS: Dict[str, int] = {
+    "1m": 60_000,
+    "5m": 300_000,
+    "15m": 900_000,
+    "30m": 1_800_000,
+    "1h": 3_600_000,
+    "4h": 14_400_000,
+    "1d": 86_400_000,
+}
+
+
+def compute_gap_reset_mask(
+    ts_ms: "torch.Tensor",
+    timeframe: str = "1m",
+    gap_reset_multiplier: int = 5,
+) -> "torch.Tensor":
+    """Compute strictly causal gap reset mask: True at t=0 or when (ts[t] - ts[t-1]) > mult * bar_ms.
+
+    Supports both 1D `(T,)` and 2D `(B, T)` int64 timestamp tensors.
+    """
+    bar_ms = TIMEFRAME_BAR_MS.get(timeframe)
+    if bar_ms is None:
+        raise ValueError(f"Unsupported timeframe '{timeframe}'. Allowed: {tuple(TIMEFRAME_BAR_MS)}")
+    threshold_ms = int(gap_reset_multiplier) * bar_ms
+
+    if ts_ms.ndim == 1:
+        mask = torch.zeros(ts_ms.shape[0], dtype=torch.bool, device=ts_ms.device)
+        if ts_ms.shape[0] > 0:
+            mask[0] = True
+            if ts_ms.shape[0] > 1:
+                diffs = ts_ms[1:] - ts_ms[:-1]
+                mask[1:] = diffs > threshold_ms
+        return mask
+    if ts_ms.ndim == 2:
+        mask = torch.zeros_like(ts_ms, dtype=torch.bool)
+        if ts_ms.shape[1] > 0:
+            mask[:, 0] = True
+            if ts_ms.shape[1] > 1:
+                diffs = ts_ms[:, 1:] - ts_ms[:, :-1]
+                mask[:, 1:] = diffs > threshold_ms
+        return mask
+    raise ValueError(f"ts_ms must be 1D or 2D, got shape {tuple(ts_ms.shape)}")
+
 
 def resolve_torch_device(device: str = "auto", prefer_cuda: bool = True) -> "torch.device":
     if not _HAS_TORCH:
@@ -83,6 +126,8 @@ def to_gpu_tensors(
     price_cols: Sequence[str] = ("open", "high", "low", "close", "volume", "delta"),
     device: str = "auto",
     prefer_cuda: bool = True,
+    timeframe: Optional[str] = None,
+    gap_reset_multiplier: int = DEFAULT_CONFIG.gap_reset_multiplier,
 ) -> Dict[str, "torch.Tensor"]:
     """Convert Polars DataFrame columns directly into `float32` PyTorch CUDA (or CPU fallback) tensors."""
     if not _HAS_TORCH:
@@ -108,9 +153,56 @@ def to_gpu_tensors(
             dtype=np.int64,
             copy=True,
         )
-        out["timestamp_ms"] = torch.from_numpy(np.ascontiguousarray(ts_ms)).to(device=dev, non_blocking=True)
+        ts_t = torch.from_numpy(np.ascontiguousarray(ts_ms)).to(device=dev, non_blocking=True)
+        out["timestamp_ms"] = ts_t
+        if timeframe is not None:
+            out["gap_reset_mask"] = compute_gap_reset_mask(
+                ts_t, timeframe=timeframe, gap_reset_multiplier=gap_reset_multiplier
+            )
 
     return out
+
+
+def load_contiguous_gpu_bundle(
+    timeframe: str = "15m",
+    device: str = "auto",
+    start: Optional[Union[str, dt.date, dt.datetime]] = None,
+    end: Optional[Union[str, dt.date, dt.datetime]] = None,
+    cfg: FactoryConfig = DEFAULT_CONFIG,
+    symbol: Optional[str] = None,
+) -> Dict[str, object]:
+    """Load contiguous Order Flow dataset (default start='2025-12-01') as batched `(1, T, ...)` GPU tensors.
+
+    Returns a dictionary containing:
+      - `X`: `(1, T, 18)` `torch.float32` contiguous
+      - `P`: `(1, T, 6)` `torch.float32` contiguous (`[open, high, low, close, volume, delta]`)
+      - `ts_ms`: `(1, T)` `torch.int64`
+      - `gap_reset_mask`: `(1, T)` `torch.bool`
+      - `df`: Polars DataFrame
+    """
+    eff_start = cfg.contiguous_start_utc if start is None else start
+    df = load_orderflow_df(
+        timeframe=timeframe,
+        start=eff_start,
+        end=end,
+        with_features=True,
+        cfg=cfg,
+        symbol=symbol,
+    )
+    tensors = to_gpu_tensors(
+        df,
+        device=device,
+        prefer_cuda=cfg.prefer_cuda,
+        timeframe=timeframe,
+        gap_reset_multiplier=cfg.gap_reset_multiplier,
+    )
+    return {
+        "X": tensors["features"].unsqueeze(0).contiguous(),
+        "P": tensors["ohlcv_delta"].unsqueeze(0).contiguous(),
+        "ts_ms": tensors["timestamp_ms"].unsqueeze(0).contiguous(),
+        "gap_reset_mask": tensors["gap_reset_mask"].unsqueeze(0).contiguous(),
+        "df": df,
+    }
 
 
 def iter_sliding_windows_gpu(

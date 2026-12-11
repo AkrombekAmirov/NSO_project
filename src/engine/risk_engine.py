@@ -19,6 +19,7 @@ class RiskConfig:
     max_leverage: float = 100.0  # conservative institutional leverage cap
     max_margin_utilization: float = 0.50  # max 50% equity committed to initial margin
     max_drawdown_halt_pct: float = 0.25  # hard circuit breaker halts new entries at 25% DD
+    vol_floor_pct: float = 0.0  # optional volatility floor (e.g. 0.0025 = 25 bps) preventing chop over-leveraging
     fixed_lots: float | None = None  # optional fixed-lot override for unit diagnostics
 
 
@@ -135,10 +136,10 @@ class RiskEngine:
         if rc.fixed_lots is not None:
             raw_lots = rc.fixed_lots * conv
         elif volatility_price is not None and volatility_price > 0.0:
-            # Stage 4 Fix #1: Target Volatility Sizing (MODEL_20 Yang-Zhang HAR-RV) takes sizing precedence
-            # while sl_distance_price remains preserved on the order and caps extreme tail stop loss.
+            # Stage 4 Fix #1 + Stage 5 Vol Floor: Target Volatility Sizing (MODEL_20 Yang-Zhang HAR-RV)
+            eff_vol = max(volatility_price, rc.vol_floor_pct * reference_price) if rc.vol_floor_pct > 0.0 else volatility_price
             risk_budget_usd = equity_usd * rc.risk_per_trade_pct * conv * dd_mult
-            vol_unit_usd = (rc.vol_sizing_sigma_mult * volatility_price) * val_per_unit
+            vol_unit_usd = (rc.vol_sizing_sigma_mult * eff_vol) * val_per_unit
             raw_lots = risk_budget_usd / max(vol_unit_usd, 1e-9)
 
             if sl_distance_price is not None and sl_distance_price > 0.0:

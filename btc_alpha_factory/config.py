@@ -48,6 +48,9 @@ class FactoryConfig:
     # GPU / Tensor Settings
     default_tensor_dtype: str = "float32"
     prefer_cuda: bool = True
+    contiguous_start_utc: str = "2025-12-01"
+    gap_reset_multiplier: int = 5
+    vram_memory_fraction: float = 0.55
 
     def ensure_dirs(self) -> None:
         for path in (self.data_dir, self.raw_dir, self.bars_dir, self.features_dir):

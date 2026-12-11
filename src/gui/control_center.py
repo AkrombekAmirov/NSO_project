@@ -577,12 +577,13 @@ class OperatorControlCenterApp:
             )
             reg_uz = str(gpu_info.get("market_regime_uz", "NORMAL"))
             reg_fg = ACCENT_RED if "EKSTREMAL" in reg_uz else (ACCENT_AMBER if "YUQORI" in reg_uz else ACCENT_CYAN)
+            cvar_thr = float(gpu_info.get("cvar_throttle_mult", 1.0)) * 100.0
+            of_cnt = len(tel.get("orderflow_sleeves", []) or [])
             self.lbl_gpu_analytics.configure(
                 text=(
                     f"GPU 16,384-MC RISK (24s):  VaR(99%): {float(gpu_info.get('var_99_pct', 0.0)):.2f}%  |  "
                     f"CVaR(99%): -${float(gpu_info.get('cvar_99_usd', 0.0)):,.2f} (-{float(gpu_info.get('cvar_99_pct', 0.0)):.2f}%)  |  "
-                    f"Bozor Rejimi: {reg_uz} (Turbulentlik: {float(gpu_info.get('turbulence_index', 0.0)):.2f})  |  "
-                    f"XAU/USTEC Korr: {float(gpu_info.get('gold_nasdaq_corr', 0.0)):+.2f}"
+                    f"CVaR Throttle: {cvar_thr:.0f}%  |  Bozor: {reg_uz}  |  BTC OF Sleeves: {of_cnt}"
                 ),
                 fg=reg_fg,
             )

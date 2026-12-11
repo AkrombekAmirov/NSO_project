@@ -1,0 +1,13 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at_utc": "2026-12-11T12:19:29Z",
+  "factory_commit_or_snapshot": "REAL_GPU_RESEARCH_5M",
+  "data_window": {
+    "symbol": "BTCUSDT",
+    "start_utc": "2025-12-01T00:00:00Z",
+    "end_utc": "2026-12-09T23:59:00Z",
+    "contiguous_1m_bars": 538533,
+    "feature_columns_sha256": "32f3a1cfb5aa65c0726c0fbd7affa2d62bfe78c71e896851dd026d2cc3176c0c"
+  },
+  "promoted_sleeves": []
+}

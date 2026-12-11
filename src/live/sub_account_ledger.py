@@ -59,6 +59,7 @@ class SubAccountLedger:
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA journal_mode=WAL;")
         conn.execute("PRAGMA synchronous=NORMAL;")
+        conn.execute("PRAGMA busy_timeout=15000;")
         return conn
 
     def _init_schema(self) -> None:
@@ -445,6 +446,64 @@ class SubAccountLedger:
                 "UPDATE sub_accounts SET is_enabled = ?, updated_at_utc = ? WHERE sa_id = ?",
                 (1 if enabled else 0, now_iso, sa_id),
             )
+
+    def upsert_dynamic_sub_account(
+        self,
+        sa_id: str,
+        magic: int,
+        label: str,
+        alpha_model_id: str,
+        canonical_instrument: str,
+        mt5_symbol: str,
+        timeframe: str,
+        weight_pct: float,
+        allocated_capital: float,
+        sample_regime: str = "FULL_SAMPLE",
+    ) -> None:
+        """Upsert dynamic Order Flow sleeve (e.g. SA_06..SA_09) from `leaderboard.json` without altering SA_01..SA_05."""
+        now_iso = dt.datetime.now(dt.timezone.utc).isoformat()
+        alloc = round(max(0.0, float(allocated_capital)), 2)
+        with self._lock, self._connect() as conn:
+            existing = conn.execute("SELECT sa_id FROM sub_accounts WHERE sa_id = ?", (sa_id,)).fetchone()
+            if existing is None:
+                conn.execute(
+                    """
+                    INSERT INTO sub_accounts (
+                        sa_id, magic, label, alpha_model_id, overlay_model_id,
+                        canonical_instrument, mt5_symbol, timeframe, sample_regime,
+                        weight_pct, allocated_capital, realized_pnl, unrealized_pnl,
+                        virtual_equity, high_water_mark, drawdown_pct, total_trades,
+                        winning_trades, win_rate_pct, position_state, recommended_lot,
+                        recommended_sl_risk_usd, last_spread_pts, spread_status, is_enabled,
+                        health_status, updated_at_utc
+                    ) VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, 0.0, 0.0, ?, ?, 0.0, 0, 0, 0.0, 'KUTMOQDA', 0.0, 0.0, 0.0, '0.0', 1, 'HEALTHY', ?)
+                    """,
+                    (
+                        sa_id,
+                        int(magic),
+                        label,
+                        alpha_model_id,
+                        canonical_instrument,
+                        mt5_symbol,
+                        timeframe,
+                        sample_regime,
+                        round(float(weight_pct), 2),
+                        alloc,
+                        alloc,
+                        alloc,
+                        now_iso,
+                    ),
+                )
+            else:
+                conn.execute(
+                    """
+                    UPDATE sub_accounts
+                    SET label = ?, alpha_model_id = ?, mt5_symbol = ?, timeframe = ?,
+                        weight_pct = ?, allocated_capital = ?, updated_at_utc = ?
+                    WHERE sa_id = ?
+                    """,
+                    (label, alpha_model_id, mt5_symbol, timeframe, round(float(weight_pct), 2), alloc, now_iso, sa_id),
+                )
 
     def get_enabled_map(self) -> dict[str, bool]:
         with self._lock, self._connect() as conn:

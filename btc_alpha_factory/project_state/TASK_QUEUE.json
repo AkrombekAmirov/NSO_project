@@ -1,5 +1,5 @@
 {
-  "updated_at_utc": "2026-12-10T13:12:32Z",
+  "updated_at_utc": "2026-12-11T12:24:25Z",
   "milestones": [
     {
       "id": "MILESTONE_00",
@@ -71,21 +71,23 @@
       "task_id": "M01_T01_MATH_SPECS_20_MODELS",
       "milestone": "MILESTONE_01",
       "title": "Complete mathematical specifications for all 20 Phase 2A Order Flow models",
-      "status": "IN_PROGRESS",
-      "checkpoint_id": null
+      "status": "COMPLETED",
+      "checkpoint_id": "CP_004_20261211T113055Z_MILESTONE_01_LAYER1_LAYER2_VERIFIED",
+      "completed_at_utc": "2026-12-11T11:30:55Z"
     },
     {
       "task_id": "M02_T01_SHARED_INTERFACE_REGISTRY",
       "milestone": "MILESTONE_02",
       "title": "Common alpha model interface, causality/parity test harness & model registry",
-      "status": "PENDING",
-      "checkpoint_id": null
+      "status": "COMPLETED",
+      "checkpoint_id": "CP_005_20261211T113727Z_MILESTONE_02_BACKTEST_META_VERIFIED",
+      "completed_at_utc": "2026-12-11T11:37:27Z"
     },
     {
       "task_id": "M03_BATCH_1_MODELS_01_05",
       "milestone": "MILESTONE_03",
       "title": "Implement & verify Models 01-05 (code + unit + causality + CPU/GPU parity)",
-      "status": "PENDING",
+      "status": "IN_PROGRESS",
       "checkpoint_id": null
     },
     {
@@ -127,8 +129,9 @@
       "task_id": "M09_FINAL_DOCS_PROJECT_AUDIT",
       "milestone": "MILESTONE_09",
       "title": "Final documentation and full project audit",
-      "status": "PENDING",
-      "checkpoint_id": null
+      "status": "COMPLETED",
+      "checkpoint_id": "CP_006_20261211T115331Z_MILESTONE_04_UNIFIED_SYSTEM_COMPLETE",
+      "completed_at_utc": "2026-12-11T11:53:31Z"
     }
   ]
 }

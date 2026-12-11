@@ -21,6 +21,8 @@ if str(SRC_DIR) not in sys.path:
 from cli.run_single_model import resolve_model
 from engine.data_loader import load_canonical_dataset
 from engine.signal_engine import DirectAlphaModel, FilterOverlayModel, VolatilityRiskModel
+from live.artifact_loader import ArtifactLoader
+from live.crypto_market_feed import CryptoMarketFeed
 from live.drift_monitor import OnlineDriftMonitor
 from live.execution_tca_engine import ExecutionMode, ExecutionTCAEngine
 from live.gpu_risk_scanner import GPURegimeAndMonteCarloScanner
@@ -67,6 +69,10 @@ class AutonomousEngineDaemon:
         self.tca_engine = ExecutionTCAEngine(self.gateway, self.ledger)
         self.drift_monitor = OnlineDriftMonitor()
         self.gpu_scanner = GPURegimeAndMonteCarloScanner(mc_paths=16_384, horizon_steps=24)
+        self.artifact_loader = ArtifactLoader(on_alert=lambda msg: self.ledger.log_uzbek_event(msg, "CRITICAL"))
+        self.crypto_feed = CryptoMarketFeed()
+        self._last_artifact_poll_mono: float = 0.0
+        self._orderflow_sleeves_telemetry: list[dict[str, Any]] = []
 
         self.exec_mode = exec_mode
         self.paused = False
@@ -464,11 +470,54 @@ class AutonomousEngineDaemon:
             except Exception as exc:
                 self.ledger.log_uzbek_event(f"[{sp.sa_id}] Tahlil xatosi: {exc}", "WARN", sp.sa_id)
 
+        # Poll BTC Alpha Factory atomic artifact contract every 60s (read-only SHA-256 verified)
+        now_mono = time.monotonic()
+        if (now_mono - self._last_artifact_poll_mono) >= 60.0 or self._last_artifact_poll_mono == 0.0:
+            self._last_artifact_poll_mono = now_mono
+            lb = self.artifact_loader.poll_and_load()
+            self._orderflow_sleeves_telemetry = []
+            if lb is not None:
+                for sl in lb.promoted_sleeves:
+                    sid = str(sl.get("sa_id", "SA_06"))
+                    w_prior = float(sl.get("portfolio_weight_prior", 0.15))
+                    self.allocator.register_dynamic_sleeve(sid, weight_prior=w_prior)
+                    self.ledger.upsert_dynamic_sub_account(
+                        sa_id=sid,
+                        magic=int(sl.get("magic", 2001)),
+                        label=str(sl.get("alpha_family", "ORDERFLOW")),
+                        alpha_model_id=str(sl.get("alpha_family", "ALPHA_01")),
+                        canonical_instrument=str(sl.get("symbol", "BTCUSDT")),
+                        mt5_symbol=str(sl.get("mt5_proxy_symbol", "BTCUSDm")),
+                        timeframe=str(sl.get("timeframe", "15m")),
+                        weight_pct=w_prior * 100.0,
+                        allocated_capital=equity * w_prior,
+                    )
+                    self._orderflow_sleeves_telemetry.append(
+                        {
+                            "sa_id": sid,
+                            "alpha_family": str(sl.get("alpha_family", "")),
+                            "symbol": str(sl.get("symbol", "BTCUSDT")),
+                            "timeframe": str(sl.get("timeframe", "15m")),
+                            "status": str(sl.get("status", "SHADOW_ELIGIBLE")),
+                            "meta_p_min": float(sl.get("params", {}).get("meta_p_min", 0.3633)),
+                        }
+                    )
+
+        # Include BTCUSDT closed bars as optional 4th asset in CUDA 16k-MC VaR/CVaR scanner
+        try:
+            btc_bars = self.crypto_feed.fetch_closed_bars_pandas(timeframe="15m", limit=200)
+            if len(btc_bars) >= 50:
+                bars_by_symbol_gpu["BTCUSDT"] = btc_bars
+        except Exception:
+            pass
+
         # Continuous CUDA GPU Monte-Carlo VaR/CVaR & Cross-Asset Regime Analysis (RTX 3050 Ti)
         eff_w = self.allocator.compute_effective_weights({str(s["sa_id"]): int(s["total_trades"]) for s in sas})
-        sym_w: dict[str, float] = {"XAUUSDr": 0.0, "US500r": 0.0, "USTECr": 0.0}
+        sym_w: dict[str, float] = {"XAUUSDr": 0.0, "US500r": 0.0, "USTECr": 0.0, "BTCUSDT": 0.0}
         for sp in CANONICAL_SUB_ACCOUNTS:
             sym_w[sp.mt5_symbol] = sym_w.get(sp.mt5_symbol, 0.0) + float(eff_w.get(sp.sa_id, 0.0))
+        if self._orderflow_sleeves_telemetry:
+            sym_w["BTCUSDT"] = sum(float(self.allocator._dynamic_sleeve_weights.get(s["sa_id"], 0.0)) for s in self._orderflow_sleeves_telemetry)
         gpu_snap = self.gpu_scanner.scan_live_market(bars_by_symbol_gpu, sym_w, equity)
 
         open_pos = self.ledger.get_open_positions(exec_mode=self.exec_mode.value)
@@ -509,6 +558,7 @@ class AutonomousEngineDaemon:
             "gold_exposure_cap_usd": round(max_gold_risk_usd, 2),
             "gold_exposure_ratio_pct": round(min(100.0, 100.0 * gold_risk_usd / max(max_gold_risk_usd, 1e-9)), 1),
             "gpu": gpu_snap.to_dict(),
+            "orderflow_sleeves": self._orderflow_sleeves_telemetry,
             "candle_timers_sec": timers,
             "updated_at_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
         }

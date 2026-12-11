@@ -21,6 +21,8 @@ from src.downloader import Granularity, download_aggtrades
 from src.features import build_feature_parquet
 from src.processor import build_consolidated_timeframe_parquet, process_aggtrades_zip_to_1m_parquet
 from src.state_manager import ProjectStateManager
+from src.validation.artifact_exporter import DEFAULT_LEADERBOARD_PATH, validate_artifact_contract
+from src.validation.research_runner import run_purged_wfa_research
 
 app = typer.Typer(
     name="btc-alpha-factory",
@@ -188,6 +190,70 @@ def resume_audit() -> None:
     console.print(tbl)
     console.print(f"RESUME_POINT: [{rep.exact_next_action}]")
     if not rep.is_consistent:
+        raise typer.Exit(code=1)
+
+
+@app.command("research-run")
+def research_run(
+    timeframe: str = typer.Option("15m", "--timeframe", help="Target timeframe (5m, 15m, 30m, 1h)"),
+    device: str = typer.Option("auto", "--device", help="auto | cuda:0 | cpu"),
+    export_artifacts: bool = typer.Option(False, "--export-artifacts", help="Atomically publish leaderboard.json"),
+    merge_leaderboard: bool = typer.Option(False, "--merge-leaderboard", help="Merge promoted sleeves into existing leaderboard.json"),
+) -> None:
+    """Run real CUDA Purged Walk-Forward alpha discovery with all 8 OOS statistical gates."""
+    console.rule(f"[bold cyan]BTC Alpha Factory — Real GPU Research Run ({timeframe} | {device})[/bold cyan]")
+    summary = run_purged_wfa_research(
+        timeframe=timeframe,
+        device=device,
+        export_artifacts=export_artifacts,
+        merge_leaderboard=merge_leaderboard,
+    )
+    tbl = Table(title=f"OOS Audit Summary — BTCUSDT {timeframe} (N_trials={summary['n_trials_effective']})")
+    tbl.add_column("Candidate", style="cyan")
+    tbl.add_column("Trades", justify="right")
+    tbl.add_column("Sharpe", justify="right")
+    tbl.add_column("PF 1x", justify="right")
+    tbl.add_column("PF 2x", justify="right")
+    tbl.add_column("MaxDD%", justify="right")
+    tbl.add_column("DSR", justify="right")
+    tbl.add_column("PBO", justify="right")
+    tbl.add_column("WRC p", justify="right")
+    tbl.add_column("Verdict", style="bold")
+
+    for c in summary["candidates"]:
+        v_str = "[green]PROMOTED[/green]" if c["verdict"] == "PROMOTED" else "[red]REJECTED[/red]"
+        tbl.add_row(
+            c["candidate_id"],
+            str(c["oos_trades"]),
+            f"{c['oos_sharpe']:.3f}",
+            f"{c['oos_pf_base_cost']:.3f}",
+            f"{c['oos_pf_2x_stress']:.3f}",
+            f"{c['oos_max_dd_pct']:.2f}%",
+            f"{c['dsr_prob']:.3f}",
+            f"{c['pbo_cscv']:.3f}",
+            f"{c['wrc_pvalue']:.3f}",
+            v_str,
+        )
+    console.print(tbl)
+    console.print(
+        f"[bold]Device:[/bold] {summary['device']} | [bold]Elapsed:[/bold] {summary['elapsed_sec']}s | "
+        f"[bold]Peak VRAM:[/bold] {summary['peak_vram_mb']} MB | "
+        f"[bold]Promoted ({timeframe}):[/bold] {summary['promoted_count_this_tf']} | "
+        f"[bold]Total Leaderboard:[/bold] {summary['total_promoted_in_leaderboard']}"
+    )
+
+
+@app.command("validate-contract")
+def validate_contract(
+    leaderboard: Optional[Path] = typer.Option(None, "--leaderboard", help="Path to leaderboard.json"),
+) -> None:
+    """Validate `leaderboard.json` schema v2.0.0 and SHA-256 digests of every promoted artifact."""
+    lb_path = leaderboard or DEFAULT_LEADERBOARD_PATH
+    ok, msg, n_sleeves = validate_artifact_contract(lb_path)
+    if ok:
+        console.print(f"[bold green]PASS:[/bold green] {msg}")
+    else:
+        console.print(f"[bold red]FAIL:[/bold red] {msg}")
         raise typer.Exit(code=1)
 
 

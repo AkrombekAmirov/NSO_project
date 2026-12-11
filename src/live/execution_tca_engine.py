@@ -50,6 +50,10 @@ class ExecutionFillReport:
     expected_spread_pts: float
     latency_ms: float
     rejection_or_error: str | None = None
+    est_impact_bps: float = 0.0
+    meta_prob_pt: float | None = None
+    regime_state: str = ""
+    kelly_conviction: float = 1.0
 
 
 class ExecutionTCAEngine:
@@ -166,6 +170,10 @@ class ExecutionTCAEngine:
             "spread_delta_pts": round(rep.spread_pts - rep.expected_spread_pts, 2),
             "latency_ms": round(rep.latency_ms, 2),
             "status": "FILLED" if rep.executed else f"REJECTED:{rep.rejection_or_error}",
+            "est_impact_bps": round(rep.est_impact_bps, 3),
+            "meta_prob_pt": round(rep.meta_prob_pt, 4) if rep.meta_prob_pt is not None else "",
+            "regime_state": rep.regime_state,
+            "kelly_conviction": round(rep.kelly_conviction, 4),
         }
         with self.tca_csv_path.open("a", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(row.keys()))

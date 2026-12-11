@@ -1,26 +1,23 @@
 # BTC Alpha Factory — Current Session Continuation Brief
 
-- **Updated UTC:** `2026-12-10T13:12:32Z`
-- **Project Status:** `READY_TO_RESUME`
-- **Phase / Milestone:** `PHASE_2A` / `MILESTONE_01`
-- **Last Verified Checkpoint:** `CP_003_20261210T131232Z_MILESTONE_00_COMPLETE`
+- **Updated UTC:** `2026-12-11T11:53:32Z`
+- **Project Status:** `PRODUCTION_SHADOW_READY`
+- **Phase / Milestone:** `STAGE_5_UNIFIED_SHADOW_READY` / `MILESTONE_09`
+- **Last Verified Checkpoint:** `CP_006_20261211T115331Z_MILESTONE_04_UNIFIED_SYSTEM_COMPLETE`
 - **Completed Models:** `[]`
 - **In-Progress Models:** `[]`
 
 ## Session Goal
-Implement autonomous checkpoint/resume protocol and complete MILESTONE_00.
+Execute MILESTONE_04 (Unified Shadow/Live Integration & Full Regression Verification).
 
 ## Completed & Verified Actions
-- Implemented crash-safe ProjectStateManager (src/state_manager.py) with atomic writes and SHA-256 source/test/report snapshots.
-- Initialized all 7 project_state/ files and preserved pre-edit backups of config.py and main.py.
-- Built all 7 timeframes (1m, 5m, 15m, 30m, 1h, 4h, 1d) and completed FEATURE_DICTIONARY.md + MILESTONE_00_DATA_SEMANTICS_AUDIT.md.
-- Verified 5/5 pytest tests + CUDA/CPU float32 parity probe on RTX 3050 Ti.
-
-## Important Technical Notes & Outstanding Findings
-- PHASE 2A MASTER PROMPT has not yet been provided in conversation or workspace; do not fabricate the 20 model formulas.
+- Preserved SHA-256 backups of 8 existing engine/live/gui files.
+- Created src/live/crypto_market_feed.py and src/live/artifact_loader.py.
+- Extended risk_engine, portfolio_allocator, gpu_risk_scanner, drift_monitor, execution_tca_engine, sub_account_ledger, engine_daemon, and control_center.
+- Verified 73/73 pytest tests (0 regressions) and SHADOW smoke cycle.
 
 ## Exact Next Unfinished Task
-**`Receive PHASE 2A MASTER PROMPT and execute MILESTONE_01 (Complete mathematical specifications for all 20 models)`**
+**`MILESTONE_04 complete (PRODUCTION_SHADOW_READY); run MILESTONE_03 research-run if promoting live BTCUSDT artifacts into leaderboard.json`**
 
 ## Mandatory Verification Command Before Coding on Resume
 ```powershell
@@ -28,4 +25,4 @@ Implement autonomous checkpoint/resume protocol and complete MILESTONE_00.
 .\venv\Scripts\pytest.exe btc_alpha_factory\tests -q
 ```
 
-RESUME_POINT: [Receive PHASE 2A MASTER PROMPT and execute MILESTONE_01 (Complete mathematical specifications for all 20 models)]
+RESUME_POINT: [MILESTONE_04 complete (PRODUCTION_SHADOW_READY); run MILESTONE_03 research-run if promoting live BTCUSDT artifacts into leaderboard.json]

@@ -94,6 +94,39 @@ class PortfolioAllocator:
         self.ramp_up_trades_threshold = int(ramp_up_trades_threshold)
         self.base_risk_cfg = base_risk_cfg or RiskConfig()
         self._enabled_sub_accounts: dict[str, bool] = self._preset_enabled_map(portfolio_choice)
+        self._dynamic_sleeve_weights: dict[str, float] = {}
+        self._dynamic_sleeve_regimes: dict[str, str] = {}
+
+    def register_dynamic_sleeve(
+        self,
+        sa_id: str,
+        weight_prior: float = 0.20,
+        sample_regime: str = "FULL_SAMPLE",
+        enabled: bool = True,
+    ) -> None:
+        """Register promoted Order Flow sleeve (e.g. SA_06..SA_09) from `leaderboard.json`."""
+        self._dynamic_sleeve_weights[sa_id] = max(0.0, float(weight_prior))
+        self._dynamic_sleeve_regimes[sa_id] = str(sample_regime)
+        self._enabled_sub_accounts[sa_id] = bool(enabled)
+
+    @staticmethod
+    def compute_fractional_kelly_conviction(
+        meta_prob_pt: float,
+        reward_to_risk_b: float = 2.0,
+        kelly_fraction: float = 0.20,
+        target_edge: float = 0.020,
+        min_margin: float = 0.03,
+    ) -> float:
+        """Section 5.1: Calibrated Meta-Probability Fractional Kelly conviction `c_t` in `[0.0, 1.0]`."""
+        b = max(float(reward_to_risk_b), 1e-6)
+        p = max(0.0, min(1.0, float(meta_prob_pt)))
+        p_min = (1.0 / (1.0 + b)) + float(min_margin)
+        if p < p_min:
+            return 0.0
+        f_star = (p * b - (1.0 - p)) / b
+        if f_star <= 0.0:
+            return 0.0
+        return float(max(0.0, min(1.0, (float(kelly_fraction) * f_star) / max(float(target_edge), 1e-6))))
 
     @staticmethod
     def _preset_enabled_map(choice: PortfolioChoice) -> dict[str, bool]:
@@ -237,15 +270,64 @@ class PortfolioAllocator:
         open_positions: list[dict[str, Any]],
         health_status: str = "HEALTHY",
         enabled_by_sa: dict[str, bool] | None = None,
+        cvar_throttle_mult: float = 1.0,
+        meta_prob_pt: float | None = None,
+        reward_to_risk_b: float = 2.0,
+        vol_floor_pct: float = 0.0,
     ) -> AllocationDecision:
         """Compute final broker-rounded lot size enforcing:
-        1. Minimum Viable Lot Floor (`volume_min` e.g. 0.01 lot when `sub_capital >= $200` and `raw_lot > 0.001`).
-        2. Exact `dollar_per_price_unit = trade_tick_value / trade_tick_size` & Hard `<= 2.0%` Per-Trade Dollar SL Risk Cap.
-        3. Continuous Drawdown De-leveraging & Cross-Model `XAUUSDr` Net Exposure Cap (`<= 1.5%` equity).
+        1. Optional Fractional Kelly conviction from calibrated meta-probability `p_t` & `cvar_throttle_mult`.
+        2. Minimum Viable Lot Floor (`volume_min` e.g. 0.01 lot when `sub_capital >= $200` and `raw_lot > 0.001`).
+        3. Exact `dollar_per_price_unit = trade_tick_value / trade_tick_size` & Hard `<= 2.0%` Per-Trade Dollar SL Risk Cap.
+        4. Continuous Drawdown De-leveraging & Cross-Model Net Exposure Cap (`<= 1.5%` equity).
         """
-        sa_spec = SUB_ACCOUNT_BY_ID[sa_id]
-        eff_map = self.compute_effective_weights({sa_id: live_trade_count}, enabled_by_sa=enabled_by_sa)
-        base_eff_weight = float(eff_map.get(sa_id, 0.0))
+        if float(cvar_throttle_mult) <= 0.0:
+            return AllocationDecision(
+                sa_id,
+                broker_spec.mt5_symbol,
+                direction,
+                0.0,
+                0.0,
+                0.0,
+                1.0,
+                1.0,
+                1.0,
+                0.0,
+                0.0,
+                False,
+                "CVAR_THROTTLE_HALT",
+            )
+
+        if meta_prob_pt is not None:
+            conviction = self.compute_fractional_kelly_conviction(
+                meta_prob_pt=meta_prob_pt, reward_to_risk_b=reward_to_risk_b
+            )
+            if conviction <= 0.0:
+                return AllocationDecision(
+                    sa_id,
+                    broker_spec.mt5_symbol,
+                    direction,
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0,
+                    1.0,
+                    1.0,
+                    0.0,
+                    0.0,
+                    False,
+                    "META_PROB_BELOW_P_MIN",
+                )
+
+        sa_spec = SUB_ACCOUNT_BY_ID.get(sa_id)
+        if sa_spec is not None:
+            eff_map = self.compute_effective_weights({sa_id: live_trade_count}, enabled_by_sa=enabled_by_sa)
+            base_eff_weight = float(eff_map.get(sa_id, 0.0))
+            sample_regime = sa_spec.sample_regime
+        else:
+            is_en = (enabled_by_sa.get(sa_id, True) if enabled_by_sa is not None else self._enabled_sub_accounts.get(sa_id, True))
+            base_eff_weight = float(self._dynamic_sleeve_weights.get(sa_id, 0.0)) if is_en else 0.0
+            sample_regime = self._dynamic_sleeve_regimes.get(sa_id, "FULL_SAMPLE")
 
         if direction == 0 or conviction <= 0.0 or base_eff_weight <= 0.0:
             return AllocationDecision(
@@ -282,7 +364,7 @@ class PortfolioAllocator:
             )
 
         is_custom = (enabled_by_sa is not None) or (self.portfolio_choice == PortfolioChoice.CUSTOM)
-        if sa_spec.sample_regime == "LOW_SAMPLE" and not is_custom:
+        if sample_regime == "LOW_SAMPLE" and not is_custom:
             haircut = self.low_sample_haircut_cap
             ramp = 0.50 if live_trade_count < self.ramp_up_trades_threshold else 1.00
         else:
@@ -321,7 +403,7 @@ class PortfolioAllocator:
 
         target_alloc_cap = total_account_equity_usd * eff_weight
         if sub_equity_usd > 0.0:
-            if sa_spec.sample_regime == "LOW_SAMPLE" and not is_custom and sub_equity_usd > target_alloc_cap * 1.05:
+            if sample_regime == "LOW_SAMPLE" and not is_custom and sub_equity_usd > target_alloc_cap * 1.05:
                 effective_sub_capital = target_alloc_cap
             else:
                 effective_sub_capital = sub_equity_usd * drift_haircut
@@ -330,16 +412,19 @@ class PortfolioAllocator:
 
         dollar_per_unit = broker_spec.dollar_per_price_unit
         conv = min(float(conviction), 1.0)
+        cvar_m = max(0.0, min(1.0, float(cvar_throttle_mult)))
         risk_budget_usd = (
             effective_sub_capital
             * (self.base_risk_cfg.risk_per_trade_pct * self.risk_multiplier)
             * conv
             * dd_mult
+            * cvar_m
         )
 
-        # Continuous unrounded HAR-RV inverse-volatility lot calculation
+        # Continuous unrounded HAR-RV inverse-volatility lot calculation (with optional vol_floor_pct)
         if har_rv_volatility_price > 0.0:
-            vol_unit_usd = (self.base_risk_cfg.vol_sizing_sigma_mult * har_rv_volatility_price) * dollar_per_unit
+            eff_har_vol = max(har_rv_volatility_price, float(vol_floor_pct) * reference_price) if vol_floor_pct > 0.0 else har_rv_volatility_price
+            vol_unit_usd = (self.base_risk_cfg.vol_sizing_sigma_mult * eff_har_vol) * dollar_per_unit
             raw_unclamped_lots = risk_budget_usd / max(vol_unit_usd, 1e-9)
         elif sl_distance_price > 0.0:
             raw_unclamped_lots = risk_budget_usd / max(sl_distance_price * dollar_per_unit, 1e-9)

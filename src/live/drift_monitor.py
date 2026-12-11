@@ -42,6 +42,7 @@ class DriftDiagnostics:
     consecutive_losses: int
     trades_observed: int
     reason: str
+    psi_max: float = 0.0
 
 
 class OnlineDriftMonitor:
@@ -65,6 +66,61 @@ class OnlineDriftMonitor:
         self.z_warn_threshold = float(z_warn_threshold)
         self.z_quarantine_threshold = float(z_quarantine_threshold)
         self._history_pct: dict[str, list[float]] = {k: [] for k in self.priors}
+        self._psi_max_by_sa: dict[str, float] = {}
+
+    def evaluate_feature_psi(
+        self,
+        sa_id: str,
+        live_values_by_feature: dict[str, list[float] | object],
+        is_bin_edges_by_feature: dict[str, list[float]],
+        is_bin_props_by_feature: dict[str, list[float]],
+        psi_warn_threshold: float = 0.20,
+        psi_quarantine_threshold: float = 0.35,
+    ) -> DriftDiagnostics:
+        """Section 6 Invariant 5: Online Feature Population Stability Index (PSI) merged into HealthStatus."""
+        import numpy as np
+
+        psi_scores: list[float] = []
+        for feat_name, edges in is_bin_edges_by_feature.items():
+            if feat_name not in live_values_by_feature:
+                continue
+            vals = np.asarray(live_values_by_feature[feat_name], dtype=np.float64)
+            vals = vals[np.isfinite(vals)]
+            if len(vals) < 10:
+                continue
+            e_arr = np.asarray(edges, dtype=np.float64)
+            q_arr = np.asarray(is_bin_props_by_feature[feat_name], dtype=np.float64)
+            counts, _ = np.histogram(vals, bins=e_arr)
+            p_arr = counts.astype(np.float64) / max(float(counts.sum()), 1.0)
+            p_safe = np.maximum(p_arr, 1e-4)
+            q_safe = np.maximum(q_arr, 1e-4)
+            psi_f = float(np.sum((p_arr - q_arr) * np.log(p_safe / q_safe)))
+            psi_scores.append(max(0.0, psi_f))
+
+        psi_max = round(max(psi_scores) if psi_scores else 0.0, 4)
+        self._psi_max_by_sa[sa_id] = psi_max
+
+        base_diag = self.evaluate(sa_id)
+        status = base_diag.status
+        reason = base_diag.reason
+
+        if psi_max >= float(psi_quarantine_threshold):
+            status = HealthStatus.AUTO_QUARANTINE
+            reason = f"PSI_AUTO_QUARANTINE (PSI_max={psi_max:.3f} >= {psi_quarantine_threshold:.2f})"
+        elif psi_max >= float(psi_warn_threshold) and status == HealthStatus.HEALTHY:
+            status = HealthStatus.DRIFT_WARNING
+            reason = f"PSI_DRIFT_WARNING (PSI_max={psi_max:.3f} >= {psi_warn_threshold:.2f})"
+
+        return DriftDiagnostics(
+            sa_id=sa_id,
+            status=status,
+            rolling_z_score=base_diag.rolling_z_score,
+            page_hinkley_stat=base_diag.page_hinkley_stat,
+            consecutive_losses=base_diag.consecutive_losses,
+            trades_observed=base_diag.trades_observed,
+            reason=reason,
+            psi_max=psi_max,
+        )
 
     def record_trade_return_pct(self, sa_id: str, trade_return_pct: float) -> DriftDiagnostics:
         """Append closed trade return (% of sub-account equity) and compute updated HealthStatus."""

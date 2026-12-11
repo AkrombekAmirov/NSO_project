@@ -36,6 +36,54 @@
       "test_files_count": 2,
       "manifest_report": "checkpoints/reports/CP_003_20261210T131232Z_MILESTONE_00_COMPLETE_manifest.json",
       "next_action": "Receive PHASE 2A MASTER PROMPT and execute MILESTONE_01 (Complete mathematical specifications for all 20 models)"
+    },
+    {
+      "checkpoint_id": "CP_004_20261211T113055Z_MILESTONE_01_LAYER1_LAYER2_VERIFIED",
+      "created_at_utc": "2026-12-11T11:30:55Z",
+      "milestone": "MILESTONE_02",
+      "operation": "MILESTONE_01_DATA_GAP_LAYER1_LAYER2",
+      "completed_task_id": "M01_T01_MATH_SPECS_20_MODELS",
+      "status": "READY_TO_RESUME",
+      "source_files_count": 23,
+      "test_files_count": 4,
+      "manifest_report": "checkpoints/reports/CP_004_20261211T113055Z_MILESTONE_01_LAYER1_LAYER2_VERIFIED_manifest.json",
+      "next_action": "Await user approval, then execute MILESTONE_02 (Layer 3 GPU Triple-Barrier Backtester, Purged WFA & Meta-Labeling Brain)"
+    },
+    {
+      "checkpoint_id": "CP_005_20261211T113727Z_MILESTONE_02_BACKTEST_META_VERIFIED",
+      "created_at_utc": "2026-12-11T11:37:27Z",
+      "milestone": "MILESTONE_03",
+      "operation": "MILESTONE_02_BACKTEST_META",
+      "completed_task_id": "M02_T01_SHARED_INTERFACE_REGISTRY",
+      "status": "READY_TO_RESUME",
+      "source_files_count": 30,
+      "test_files_count": 6,
+      "manifest_report": "checkpoints/reports/CP_005_20261211T113727Z_MILESTONE_02_BACKTEST_META_VERIFIED_manifest.json",
+      "next_action": "Await user approval, then execute MILESTONE_03 (Statistical Overfitting Gate, Atomic Artifact Contract & Research Factory CLI)"
+    },
+    {
+      "checkpoint_id": "CP_006_20261211T115331Z_MILESTONE_04_UNIFIED_SYSTEM_COMPLETE",
+      "created_at_utc": "2026-12-11T11:53:31Z",
+      "milestone": "MILESTONE_09",
+      "operation": "MILESTONE_04_UNIFIED_SHADOW_LIVE",
+      "completed_task_id": "M09_FINAL_DOCS_PROJECT_AUDIT",
+      "status": "PRODUCTION_SHADOW_READY",
+      "source_files_count": 31,
+      "test_files_count": 6,
+      "manifest_report": "checkpoints/reports/CP_006_20261211T115331Z_MILESTONE_04_UNIFIED_SYSTEM_COMPLETE_manifest.json",
+      "next_action": "MILESTONE_04 complete (PRODUCTION_SHADOW_READY); run MILESTONE_03 research-run if promoting live BTCUSDT artifacts into leaderboard.json"
+    },
+    {
+      "checkpoint_id": "CP_007_20261211T122425Z_FINAL_PRODUCTION_SHADOW_VERIFIED",
+      "created_at_utc": "2026-12-11T12:24:25Z",
+      "milestone": "FINAL_PRODUCTION_SHADOW_VERIFIED",
+      "operation": "Phase A-E Final Production-Readiness, Real CUDA GPU Research (5m/15m/30m/1h), Live SHADOW Daemon + Headless GUI Verification",
+      "completed_task_id": "FINAL_PRODUCTION_VERIFICATION",
+      "status": "PRODUCTION_SHADOW_READY",
+      "source_files_count": 36,
+      "test_files_count": 7,
+      "manifest_report": "checkpoints/reports/CP_007_20261211T122425Z_FINAL_PRODUCTION_SHADOW_VERIFIED_manifest.json",
+      "next_action": "Launch 24/7 SHADOW monitoring via ./start_shadow_system.ps1"
     }
   ]
 }
