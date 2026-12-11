@@ -84,6 +84,18 @@
       "test_files_count": 7,
       "manifest_report": "checkpoints/reports/CP_007_20261211T122425Z_FINAL_PRODUCTION_SHADOW_VERIFIED_manifest.json",
       "next_action": "Launch 24/7 SHADOW monitoring via ./start_shadow_system.ps1"
+    },
+    {
+      "checkpoint_id": "CP_008_20261211T133221Z_PHASE_25_DERIVATIVES_RESEARCH_COMPLETE",
+      "created_at_utc": "2026-12-11T13:32:21Z",
+      "milestone": "PHASE_25_DERIVATIVES_RESEARCH_COMPLETE",
+      "operation": "Phase 2.5 Derivatives Pipeline, Quantile Triggers, ALPHA_06/07, Strict MAKER_LIMIT & 15m/1h/4h GPU Audit",
+      "completed_task_id": "PHASE_25_RESEARCH",
+      "status": "PRODUCTION_SHADOW_READY",
+      "source_files_count": 40,
+      "test_files_count": 8,
+      "manifest_report": "checkpoints/reports/CP_008_20261211T133221Z_PHASE_25_DERIVATIVES_RESEARCH_COMPLETE_manifest.json",
+      "next_action": "Expand BTCUSDT history to 3-5 years for DSR statistical power on ALPHA_04/ALPHA_06 4h, or run ./start_shadow_system.ps1"
     }
   ]
 }

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-from typing import Tuple
+from typing import Optional, Tuple
 
 from numba import njit
 import numpy as np
@@ -53,6 +53,10 @@ def evaluate_triple_barrier_batch(
     horizon_H: int,
     round_turn_cost: torch.Tensor,
     chunk_size: int = 128,
+    execution_mode: str = "TAKER",
+    maker_tp_cost: Optional[torch.Tensor] = None,
+    maker_sl_cost: Optional[torch.Tensor] = None,
+    tick_offset_bps: float = 0.0,
 ) -> TripleBarrierBatchResult:
     """Vectorized GPU/CPU triple-barrier evaluator for `C` configs in parallel with VRAM-safe chunking."""
     P = ohlcv_delta[0] if ohlcv_delta.ndim == 3 else ohlcv_delta
@@ -107,6 +111,12 @@ def evaluate_triple_barrier_batch(
 
     sigma_sig = sigma[:T_sig] * math.sqrt(float(H))  # (T_sig,)
     cost_sig = rt_cost[:T_sig]                       # (T_sig,)
+    is_maker_mode = str(execution_mode).upper() == "MAKER_LIMIT"
+    tp_cost_sig = maker_tp_cost.to(device=dev, dtype=torch.float32)[:T_sig] if maker_tp_cost is not None else cost_sig
+    sl_cost_sig = maker_sl_cost.to(device=dev, dtype=torch.float32)[:T_sig] if maker_sl_cost is not None else cost_sig
+    low_next = P[1:, 2].clamp(min=1e-9)   # (T_sig,) = low[t+1]
+    high_next = P[1:, 1].clamp(min=1e-9)  # (T_sig,) = high[t+1]
+    offset_frac = float(tick_offset_bps) * 1e-4
 
     for c0 in range(0, C, int(chunk_size)):
         c1 = min(C, c0 + int(chunk_size))
@@ -114,11 +124,29 @@ def evaluate_triple_barrier_batch(
         active = d_chunk != 0.0
         is_long = d_chunk > 0.0
 
+        if is_maker_mode:
+            # Strict fill condition (Zero Optimism): Buy Limit fills ONLY if low[t+1] < limit_price;
+            # Sell Limit fills ONLY if high[t+1] > limit_price. Touch-only does NOT fill.
+            limit_px = torch.where(
+                is_long,
+                open_next.unsqueeze(0) * (1.0 - offset_frac),
+                open_next.unsqueeze(0) * (1.0 + offset_frac),
+            )
+            filled = torch.where(
+                is_long,
+                low_next.unsqueeze(0) < limit_px,
+                high_next.unsqueeze(0) > limit_px,
+            )
+            active = active & filled
+            entry_px = limit_px
+        else:
+            entry_px = open_next.unsqueeze(0)
+
         tp_move = a_tp[c0:c1].unsqueeze(1) * sigma_sig.unsqueeze(0)  # (Cc, T_sig)
         sl_move = b_sl[c0:c1].unsqueeze(1) * sigma_sig.unsqueeze(0)  # (Cc, T_sig)
 
-        p_tp = open_next.unsqueeze(0) * torch.exp(d_chunk * tp_move)    # (Cc, T_sig)
-        p_sl = open_next.unsqueeze(0) * torch.exp(-d_chunk * sl_move)   # (Cc, T_sig)
+        p_tp = entry_px * torch.exp(d_chunk * tp_move)    # (Cc, T_sig)
+        p_sl = entry_px * torch.exp(-d_chunk * sl_move)   # (Cc, T_sig)
 
         # Hit masks: (Cc, T_sig, W) bool (1 byte/elem -> ~225 MB at Cc=128, T=35903, W=49)
         hit_sl = torch.where(
@@ -155,7 +183,11 @@ def evaluate_triple_barrier_batch(
         gross_c = torch.where(is_tp_exit, tp_move, gross_c)
         gross_c = torch.where(is_time_exit, d_chunk * vert_log_ret_long.unsqueeze(0), gross_c)
 
-        net_c = torch.where(active, gross_c - cost_sig.unsqueeze(0), torch.zeros_like(gross_c))
+        if is_maker_mode:
+            eff_cost = torch.where(is_tp_exit, tp_cost_sig.unsqueeze(0), sl_cost_sig.unsqueeze(0))
+            net_c = torch.where(active, gross_c - eff_cost, torch.zeros_like(gross_c))
+        else:
+            net_c = torch.where(active, gross_c - cost_sig.unsqueeze(0), torch.zeros_like(gross_c))
 
         code_c = torch.zeros((c1 - c0, T_sig), dtype=torch.int8, device=dev)
         code_c = torch.where(is_tp_exit, torch.tensor(EXIT_TP, dtype=torch.int8, device=dev), code_c)

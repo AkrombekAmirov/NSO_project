@@ -1,7 +1,7 @@
 {
   "schema_version": "2.0.0",
-  "generated_at_utc": "2026-12-11T12:19:29Z",
-  "factory_commit_or_snapshot": "REAL_GPU_RESEARCH_5M",
+  "generated_at_utc": "2026-12-11T13:30:02Z",
+  "factory_commit_or_snapshot": "PHASE_25_GPU_RESEARCH_4H",
   "data_window": {
     "symbol": "BTCUSDT",
     "start_utc": "2025-12-01T00:00:00Z",

@@ -65,3 +65,12 @@
 - **Next Action:** Launch 24/7 SHADOW monitoring via ./start_shadow_system.ps1
 - **Notes:** Zero-cheating gate enforced: 0/40 BTC Order Flow taker candidates promoted; MT5 Core-5 + 4-asset CUDA CVaR active in SHADOW.
 
+### [2026-12-11T13:32:21Z] `CP_008_20261211T133221Z_PHASE_25_DERIVATIVES_RESEARCH_COMPLETE`
+- **Milestone:** `PHASE_25_DERIVATIVES_RESEARCH_COMPLETE` | **Operation:** `Phase 2.5 Derivatives Pipeline, Quantile Triggers, ALPHA_06/07, Strict MAKER_LIMIT & 15m/1h/4h GPU Audit` | **Status:** `PRODUCTION_SHADOW_READY`
+- **Completed Task:** `PHASE_25_RESEARCH`
+- **Tests:** `1 passed`, `0 failed`
+- **CUDA / Parity Probe:** `NVIDIA GeForce RTX 3050 Ti Laptop GPU` (cuda_ok=`True`, parity_ok=`True`, max_diff=`6e-08`)
+- **Snapshots:** `checkpoints/source/CP_008_20261211T133221Z_PHASE_25_DERIVATIVES_RESEARCH_COMPLETE/` (40 files), `checkpoints/tests/CP_008_20261211T133221Z_PHASE_25_DERIVATIVES_RESEARCH_COMPLETE/` (8 files)
+- **Next Action:** Expand BTCUSDT history to 3-5 years for DSR statistical power on ALPHA_04/ALPHA_06 4h, or run ./start_shadow_system.ps1
+- **Notes:** ALPHA_04_4h Maker achieved +1.862 OOS Sharpe & 1.879 PF_2x (PBO 0.186); ALPHA_06_4h OI Squeeze achieved +1.031 OOS Sharpe. Zero-cheating gate held: 0 promoted on 1-yr OOS sample.
+

@@ -170,6 +170,7 @@ def load_contiguous_gpu_bundle(
     end: Optional[Union[str, dt.date, dt.datetime]] = None,
     cfg: FactoryConfig = DEFAULT_CONFIG,
     symbol: Optional[str] = None,
+    include_derivatives: bool = False,
 ) -> Dict[str, object]:
     """Load contiguous Order Flow dataset (default start='2025-12-01') as batched `(1, T, ...)` GPU tensors.
 
@@ -178,17 +179,32 @@ def load_contiguous_gpu_bundle(
       - `P`: `(1, T, 6)` `torch.float32` contiguous (`[open, high, low, close, volume, delta]`)
       - `ts_ms`: `(1, T)` `torch.int64`
       - `gap_reset_mask`: `(1, T)` `torch.bool`
+      - `D`: optional `(1, T, 11)` `torch.float32` derivatives tensor when `include_derivatives=True`
       - `df`: Polars DataFrame
     """
     eff_start = cfg.contiguous_start_utc if start is None else start
-    df = load_orderflow_df(
-        timeframe=timeframe,
-        start=eff_start,
-        end=end,
-        with_features=True,
-        cfg=cfg,
-        symbol=symbol,
-    )
+    sym = symbol or cfg.symbol
+    ext_path = cfg.features_dir / sym / timeframe / f"{sym}-{timeframe}-features_ext.parquet"
+
+    if include_derivatives and ext_path.exists():
+        lf = pl.scan_parquet(ext_path)
+        s_dt = _parse_utc_dt(eff_start)
+        e_dt = _parse_utc_dt(end)
+        if s_dt is not None:
+            lf = lf.filter(pl.col("timestamp") >= pl.lit(s_dt).cast(pl.Datetime("ms", "UTC")))
+        if e_dt is not None:
+            lf = lf.filter(pl.col("timestamp") <= pl.lit(e_dt).cast(pl.Datetime("ms", "UTC")))
+        df = lf.sort("timestamp").collect()
+    else:
+        df = load_orderflow_df(
+            timeframe=timeframe,
+            start=eff_start,
+            end=end,
+            with_features=True,
+            cfg=cfg,
+            symbol=symbol,
+        )
+
     tensors = to_gpu_tensors(
         df,
         device=device,
@@ -196,13 +212,29 @@ def load_contiguous_gpu_bundle(
         timeframe=timeframe,
         gap_reset_multiplier=cfg.gap_reset_multiplier,
     )
-    return {
+    out: Dict[str, object] = {
         "X": tensors["features"].unsqueeze(0).contiguous(),
         "P": tensors["ohlcv_delta"].unsqueeze(0).contiguous(),
         "ts_ms": tensors["timestamp_ms"].unsqueeze(0).contiguous(),
         "gap_reset_mask": tensors["gap_reset_mask"].unsqueeze(0).contiguous(),
         "df": df,
     }
+    if include_derivatives:
+        from src.extensions import DERIVATIVES_FEATURE_COLUMNS
+
+        dev = tensors["features"].device
+        if all(c in df.columns for c in DERIVATIVES_FEATURE_COLUMNS):
+            d_np = np.nan_to_num(
+                df.select(list(DERIVATIVES_FEATURE_COLUMNS)).to_numpy().astype(np.float32, copy=True),
+                nan=0.0,
+                posinf=0.0,
+                neginf=0.0,
+            )
+            out["D"] = torch.from_numpy(np.ascontiguousarray(d_np)).to(device=dev).unsqueeze(0).contiguous()
+        else:
+            T = int(tensors["features"].shape[0])
+            out["D"] = torch.zeros((1, T, len(DERIVATIVES_FEATURE_COLUMNS)), dtype=torch.float32, device=dev)
+    return out
 
 
 def iter_sliding_windows_gpu(

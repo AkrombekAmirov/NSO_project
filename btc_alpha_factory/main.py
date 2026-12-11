@@ -195,52 +195,54 @@ def resume_audit() -> None:
 
 @app.command("research-run")
 def research_run(
-    timeframe: str = typer.Option("15m", "--timeframe", help="Target timeframe (5m, 15m, 30m, 1h)"),
+    timeframe: str = typer.Option("15m", "--timeframe", help="Comma-separated timeframes (e.g. 15m,1h,4h)"),
     device: str = typer.Option("auto", "--device", help="auto | cuda:0 | cpu"),
     export_artifacts: bool = typer.Option(False, "--export-artifacts", help="Atomically publish leaderboard.json"),
     merge_leaderboard: bool = typer.Option(False, "--merge-leaderboard", help="Merge promoted sleeves into existing leaderboard.json"),
 ) -> None:
     """Run real CUDA Purged Walk-Forward alpha discovery with all 8 OOS statistical gates."""
-    console.rule(f"[bold cyan]BTC Alpha Factory — Real GPU Research Run ({timeframe} | {device})[/bold cyan]")
-    summary = run_purged_wfa_research(
-        timeframe=timeframe,
-        device=device,
-        export_artifacts=export_artifacts,
-        merge_leaderboard=merge_leaderboard,
-    )
-    tbl = Table(title=f"OOS Audit Summary — BTCUSDT {timeframe} (N_trials={summary['n_trials_effective']})")
-    tbl.add_column("Candidate", style="cyan")
-    tbl.add_column("Trades", justify="right")
-    tbl.add_column("Sharpe", justify="right")
-    tbl.add_column("PF 1x", justify="right")
-    tbl.add_column("PF 2x", justify="right")
-    tbl.add_column("MaxDD%", justify="right")
-    tbl.add_column("DSR", justify="right")
-    tbl.add_column("PBO", justify="right")
-    tbl.add_column("WRC p", justify="right")
-    tbl.add_column("Verdict", style="bold")
-
-    for c in summary["candidates"]:
-        v_str = "[green]PROMOTED[/green]" if c["verdict"] == "PROMOTED" else "[red]REJECTED[/red]"
-        tbl.add_row(
-            c["candidate_id"],
-            str(c["oos_trades"]),
-            f"{c['oos_sharpe']:.3f}",
-            f"{c['oos_pf_base_cost']:.3f}",
-            f"{c['oos_pf_2x_stress']:.3f}",
-            f"{c['oos_max_dd_pct']:.2f}%",
-            f"{c['dsr_prob']:.3f}",
-            f"{c['pbo_cscv']:.3f}",
-            f"{c['wrc_pvalue']:.3f}",
-            v_str,
+    tf_list = _parse_timeframes(timeframe)
+    for idx, tf in enumerate(tf_list):
+        console.rule(f"[bold cyan]BTC Alpha Factory — Phase 2.5 GPU Research Run ({tf} | {device})[/bold cyan]")
+        summary = run_purged_wfa_research(
+            timeframe=tf,
+            device=device,
+            export_artifacts=export_artifacts,
+            merge_leaderboard=(merge_leaderboard or idx > 0),
         )
-    console.print(tbl)
-    console.print(
-        f"[bold]Device:[/bold] {summary['device']} | [bold]Elapsed:[/bold] {summary['elapsed_sec']}s | "
-        f"[bold]Peak VRAM:[/bold] {summary['peak_vram_mb']} MB | "
-        f"[bold]Promoted ({timeframe}):[/bold] {summary['promoted_count_this_tf']} | "
-        f"[bold]Total Leaderboard:[/bold] {summary['total_promoted_in_leaderboard']}"
-    )
+        tbl = Table(title=f"OOS Audit Summary — BTCUSDT {tf} (N_trials={summary['n_trials_effective']})")
+        tbl.add_column("Candidate", style="cyan")
+        tbl.add_column("Trades", justify="right")
+        tbl.add_column("Sharpe", justify="right")
+        tbl.add_column("PF 1x", justify="right")
+        tbl.add_column("PF 2x", justify="right")
+        tbl.add_column("MaxDD%", justify="right")
+        tbl.add_column("DSR", justify="right")
+        tbl.add_column("PBO", justify="right")
+        tbl.add_column("WRC p", justify="right")
+        tbl.add_column("Verdict", style="bold")
+
+        for c in summary["candidates"]:
+            v_str = "[green]PROMOTED[/green]" if c["verdict"] == "PROMOTED" else "[red]REJECTED[/red]"
+            tbl.add_row(
+                c["candidate_id"],
+                str(c["oos_trades"]),
+                f"{c['oos_sharpe']:.3f}",
+                f"{c['oos_pf_base_cost']:.3f}",
+                f"{c['oos_pf_2x_stress']:.3f}",
+                f"{c['oos_max_dd_pct']:.2f}%",
+                f"{c['dsr_prob']:.3f}",
+                f"{c['pbo_cscv']:.3f}",
+                f"{c['wrc_pvalue']:.3f}",
+                v_str,
+            )
+        console.print(tbl)
+        console.print(
+            f"[bold]Device:[/bold] {summary['device']} | [bold]Elapsed:[/bold] {summary['elapsed_sec']}s | "
+            f"[bold]Peak VRAM:[/bold] {summary['peak_vram_mb']} MB | "
+            f"[bold]Promoted ({tf}):[/bold] {summary['promoted_count_this_tf']} | "
+            f"[bold]Total Leaderboard:[/bold] {summary['total_promoted_in_leaderboard']}"
+        )
 
 
 @app.command("validate-contract")

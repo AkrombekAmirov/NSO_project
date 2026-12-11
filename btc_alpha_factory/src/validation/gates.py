@@ -29,7 +29,7 @@ MIN_OOS_TRADES_BY_TF: Dict[str, int] = {
     "15m": 100,
     "30m": 50,
     "1h": 50,
-    "4h": 30,
+    "4h": 40,
     "1d": 20,
 }
 
