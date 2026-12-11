@@ -1,0 +1,41 @@
+{
+  "project": "btc_alpha_factory",
+  "checkpoints": [
+    {
+      "checkpoint_id": "CP_001_20261210T130945Z_REPO_INSPECTION",
+      "created_at_utc": "2026-12-10T13:09:45Z",
+      "milestone": "MILESTONE_00",
+      "operation": "MILESTONE_00_REPO_INSPECTION",
+      "completed_task_id": "M00_T01_REPO_INSPECTION",
+      "status": "IN_PROGRESS",
+      "source_files_count": 10,
+      "test_files_count": 1,
+      "manifest_report": "checkpoints/reports/CP_001_20261210T130945Z_REPO_INSPECTION_manifest.json",
+      "next_action": "Complete M00_T02_FEATURE_DICTIONARY"
+    },
+    {
+      "checkpoint_id": "CP_002_20261210T131049Z_FEATURE_DICTIONARY",
+      "created_at_utc": "2026-12-10T13:10:49Z",
+      "milestone": "MILESTONE_00",
+      "operation": "MILESTONE_00_FEATURE_DICTIONARY",
+      "completed_task_id": "M00_T02_FEATURE_DICTIONARY",
+      "status": "IN_PROGRESS",
+      "source_files_count": 11,
+      "test_files_count": 1,
+      "manifest_report": "checkpoints/reports/CP_002_20261210T131049Z_FEATURE_DICTIONARY_manifest.json",
+      "next_action": "Complete M00_T03_DATA_SEMANTICS_AUDIT"
+    },
+    {
+      "checkpoint_id": "CP_003_20261210T131232Z_MILESTONE_00_COMPLETE",
+      "created_at_utc": "2026-12-10T13:12:32Z",
+      "milestone": "MILESTONE_01",
+      "operation": "MILESTONE_00_DATA_SEMANTICS_AUDIT",
+      "completed_task_id": "M00_T03_DATA_SEMANTICS_AUDIT",
+      "status": "READY_TO_RESUME",
+      "source_files_count": 12,
+      "test_files_count": 2,
+      "manifest_report": "checkpoints/reports/CP_003_20261210T131232Z_MILESTONE_00_COMPLETE_manifest.json",
+      "next_action": "Receive PHASE 2A MASTER PROMPT and execute MILESTONE_01 (Complete mathematical specifications for all 20 models)"
+    }
+  ]
+}

@@ -205,3 +205,47 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# =============================================================================
+# Institutional Quant Market Data, Binary Datasets & Runtime State Exclusions
+# =============================================================================
+
+# IDE & Local Workspace State
+.idea/
+.vscode/
+
+# Heavy Market Data Archives & Columnar Datasets (never push GB/MB market data)
+*.parquet
+*.feather
+*.arrow
+*.h5
+*.hdf5
+*.pkl
+*.pickle
+*.zip
+*.part
+*.tmp
+
+# Exness MT5 Data Factory Layers & Live SQLite Runtime State
+data/raw/
+data/interim/
+data/processed/
+data/external/
+data/live_state/
+data/metadata/data_manifest.json
+data/metadata/checkpoints/
+logs/
+
+# SQLite Databases & Write-Ahead Logs
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+
+# BTC Alpha Factory Local Market Data & Redundant Binary/Source Snapshots
+btc_alpha_factory/data/
+btc_alpha_factory/checkpoints/source/
+btc_alpha_factory/checkpoints/tests/
+btc_alpha_factory/checkpoints/reports/*_manifest.json
+

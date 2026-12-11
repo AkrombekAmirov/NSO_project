@@ -1,0 +1,327 @@
+{
+  "generated_at_utc": "2026-12-09T07:53:05.556598+00:00",
+  "stage": "STAGE_1_CARBON_PHASE_A",
+  "mt5_live_cross_checked": true,
+  "data_manifest_sha256": "2d1fc87d25fce541fa588a23f3f8f3b243408e7b4106170121a9db77ea14bbce",
+  "cost_schedule_sha256": "9143a5e76f3374043e9860ea2d2958bf9a303c85886b5bb28331f54767cc72c8",
+  "bar_only_cutoff_utc": "2026-01-13T00:00:00+00:00",
+  "all_instruments_backtest_ready": true,
+  "audit_notes": [
+    "XAUUSDr 90-pt spread audit: point=0.001 (3 digits), 90.0 pts = $0.090/oz ($9.00 per 1.0 lot of 100 oz) + $7.00 RT commission = $16.00 total RT cost/lot.",
+    "EURUSDr spread audit: Tick median=0.0 pts (avg=0.3232 pts, >90% zero-spread raw quotes), M1 bar spread all-history median=0.0 pts (avg=0.0639 pts), 2026 overlap M1 median=0.0 pts (avg=0.9172 pts) -> flag=ALIGNED."
+  ],
+  "instruments": {
+    "XAUUSD": {
+      "canonical_instrument": "XAUUSD",
+      "mt5_symbol": "XAUUSDr",
+      "backtest_readiness": "BACKTEST_READY",
+      "sample_regime": "FULL_SAMPLE",
+      "spec_verification": "VERIFIED_LIVE_MT5_AND_REGISTRY",
+      "spec_mismatches": [],
+      "contract_specs": {
+        "contract_size": 100.0,
+        "digits": 3,
+        "point": 0.001,
+        "trade_tick_size": 0.001,
+        "trade_tick_value": 0.1,
+        "volume_min": 0.01,
+        "volume_max": 200.0,
+        "volume_step": 0.01,
+        "swap_mode": 1,
+        "swap_long": -467.9,
+        "swap_short": 0.0,
+        "swap_rollover3days": 3
+      },
+      "costs": {
+        "commission_per_lot_per_side_usd": 3.5,
+        "commission_per_lot_round_turn_usd": 7.0,
+        "commission_verification_status": "VERIFIED_EXNESS_RAW",
+        "tick_spread_median_pts": 90.0,
+        "tick_spread_avg_pts": 91.3506,
+        "spread_median_price_units": 0.09,
+        "spread_median_usd_per_lot": 9.0,
+        "m1_bar_spread_all_median_pts": 0.0,
+        "m1_bar_spread_2026_median_pts": 80.0,
+        "m1_bar_spread_2026_avg_pts": 85.7543,
+        "spread_mismatch_flag": "ALIGNED"
+      },
+      "data_regimes": {
+        "bar_only_before_utc": "2026-01-13T00:00:00+00:00",
+        "tick_and_bar_from_utc": "2026-01-13T00:00:00+00:00",
+        "m1_bar_only_rows": 3067521,
+        "m1_tick_covered_rows": 322661,
+        "extreme_move_flagged_m1_bars": 0,
+        "synthetic_ticks_generated": false
+      },
+      "manifest_sha256": {
+        "M1": "5d427ed8442919a6a02884b56c541597b8e9e9a69f06a6350aa31d62c7a066e7",
+        "M5": "e69f2557526b3ceef6c80ba25214943ce814cbbdf21710adaa167e12209b918a",
+        "M15": "0960fb67e3ab2dae3d0e6eefa035b0758525acd16f319dfd02fd0930e5e3fd1f",
+        "M30": "5d5aac61d75267670045b0be82337247f715ee1c5c28e51fccec6121318250d8",
+        "H1": "5433871992493ea2c207ae2ea9716f7bcfde635d81e0a15147a7c00512863f4b",
+        "H4": "dc23bbbcf2980358f1bda886a34db71c8b522f2710400d92650f8d81f01fc57f",
+        "D1": "7c87ac7c8bec0db140e674b61a3fa2db859c64635f56f4cdd3c215548b2faf36"
+      }
+    },
+    "SPX500": {
+      "canonical_instrument": "SPX500",
+      "mt5_symbol": "US500r",
+      "backtest_readiness": "BACKTEST_READY",
+      "sample_regime": "LOW_SAMPLE",
+      "spec_verification": "VERIFIED_LIVE_MT5_AND_REGISTRY",
+      "spec_mismatches": [],
+      "contract_specs": {
+        "contract_size": 1.0,
+        "digits": 2,
+        "point": 0.01,
+        "trade_tick_size": 0.01,
+        "trade_tick_value": 0.01,
+        "volume_min": 0.14,
+        "volume_max": 1000.0,
+        "volume_step": 0.01,
+        "swap_mode": 1,
+        "swap_long": -151.0,
+        "swap_short": 0.0,
+        "swap_rollover3days": 5
+      },
+      "costs": {
+        "commission_per_lot_per_side_usd": 0.0,
+        "commission_per_lot_round_turn_usd": 0.0,
+        "commission_verification_status": "VERIFIED_EXNESS_RAW",
+        "tick_spread_median_pts": 3.0,
+        "tick_spread_avg_pts": 7.0443,
+        "spread_median_price_units": 0.03,
+        "spread_median_usd_per_lot": 0.03,
+        "m1_bar_spread_all_median_pts": 0.0,
+        "m1_bar_spread_2026_median_pts": 3.0,
+        "m1_bar_spread_2026_avg_pts": 9.1831,
+        "spread_mismatch_flag": "SPREAD_MISMATCH_FLAG"
+      },
+      "data_regimes": {
+        "bar_only_before_utc": "2026-01-13T00:00:00+00:00",
+        "tick_and_bar_from_utc": "2026-01-13T00:00:00+00:00",
+        "m1_bar_only_rows": 195998,
+        "m1_tick_covered_rows": 323383,
+        "extreme_move_flagged_m1_bars": 0,
+        "synthetic_ticks_generated": false
+      },
+      "manifest_sha256": {
+        "M1": "c6c6394dc7c8890f8d09723dbba0a922fb06fc2762fe79fadcda28114059ca53",
+        "M5": "136cd13f50d4e20de9f087bb50cea4c2d4c6a424aafe52cf927b88222a2653bc",
+        "M15": "acc114240ae7c1e22a502135ab0ff9957b0a60d7b24d1cc0dcab368b0703a55b",
+        "M30": "d86aee25a5c6779f16e0663c802c5af4cc8178945f0ad6d40f7a75038755d00c",
+        "H1": "b27a40af169f8ec5583f6d071c0bb1166e86a182e47e800e32eff4c28166dc18",
+        "H4": "5eb9fb9fab40529e1f99a5142b01117c6c3a5de8b9b4a4263e8db15e453249cd",
+        "D1": "c259daa8351ed1ccc4fd1ab37f83f089f6e65193baf2b0fa9b913cb01226cf43"
+      }
+    },
+    "NAS100": {
+      "canonical_instrument": "NAS100",
+      "mt5_symbol": "USTECr",
+      "backtest_readiness": "BACKTEST_READY",
+      "sample_regime": "LOW_SAMPLE",
+      "spec_verification": "VERIFIED_LIVE_MT5_AND_REGISTRY",
+      "spec_mismatches": [],
+      "contract_specs": {
+        "contract_size": 1.0,
+        "digits": 2,
+        "point": 0.01,
+        "trade_tick_size": 0.01,
+        "trade_tick_value": 0.01,
+        "volume_min": 0.05,
+        "volume_max": 500.0,
+        "volume_step": 0.01,
+        "swap_mode": 1,
+        "swap_long": -583.2,
+        "swap_short": 0.0,
+        "swap_rollover3days": 5
+      },
+      "costs": {
+        "commission_per_lot_per_side_usd": 0.0,
+        "commission_per_lot_round_turn_usd": 0.0,
+        "commission_verification_status": "VERIFIED_EXNESS_RAW",
+        "tick_spread_median_pts": 6.0,
+        "tick_spread_avg_pts": 15.6089,
+        "spread_median_price_units": 0.06,
+        "spread_median_usd_per_lot": 0.06,
+        "m1_bar_spread_all_median_pts": 11.0,
+        "m1_bar_spread_2026_median_pts": 14.0,
+        "m1_bar_spread_2026_avg_pts": 32.1874,
+        "spread_mismatch_flag": "SPREAD_MISMATCH_FLAG"
+      },
+      "data_regimes": {
+        "bar_only_before_utc": "2026-01-13T00:00:00+00:00",
+        "tick_and_bar_from_utc": "2026-01-13T00:00:00+00:00",
+        "m1_bar_only_rows": 196534,
+        "m1_tick_covered_rows": 323404,
+        "extreme_move_flagged_m1_bars": 0,
+        "synthetic_ticks_generated": false
+      },
+      "manifest_sha256": {
+        "M1": "a832073315f4d8f4c5ee7d2c52f6db5e9660b65a2cac05866021ae1f59566679",
+        "M5": "805f5469e5b23461b0de4922d0461707776358f3b7a920e3a9031db15d067bc0",
+        "M15": "059e4fac4d2b6aca847c0d0e4f6d84acc74f280536d029e0a5ec928e9827b23a",
+        "M30": "2adf0e7dabe197aac09572274d8f7535dd1943dd4e907b77113ad30594b6db92",
+        "H1": "ee2c5f8eb73b83b95b99f481e8e2f1e68dc7b2d721f6fbc0d561862fb2c7278e",
+        "H4": "56f25b275fe89a7ef9192a20f9e5ff494df690f5fd9dd211a2a804dd5daf3f61",
+        "D1": "401314f85c4aef56b6fa91786c451d6226a1bc50592a62dfc43de17c0edb513e"
+      }
+    },
+    "USOIL": {
+      "canonical_instrument": "USOIL",
+      "mt5_symbol": "USOILr",
+      "backtest_readiness": "BACKTEST_READY",
+      "sample_regime": "FULL_SAMPLE",
+      "spec_verification": "VERIFIED_LIVE_MT5_AND_REGISTRY",
+      "spec_mismatches": [],
+      "contract_specs": {
+        "contract_size": 1000.0,
+        "digits": 3,
+        "point": 0.001,
+        "trade_tick_size": 0.001,
+        "trade_tick_value": 1.0,
+        "volume_min": 0.01,
+        "volume_max": 100.0,
+        "volume_step": 0.01,
+        "swap_mode": 1,
+        "swap_long": 0.0,
+        "swap_short": -44.8,
+        "swap_rollover3days": 5
+      },
+      "costs": {
+        "commission_per_lot_per_side_usd": 0.0,
+        "commission_per_lot_round_turn_usd": 0.0,
+        "commission_verification_status": "VERIFIED_EXNESS_RAW",
+        "tick_spread_median_pts": 5.0,
+        "tick_spread_avg_pts": 4.4937,
+        "spread_median_price_units": 0.005,
+        "spread_median_usd_per_lot": 5.0,
+        "m1_bar_spread_all_median_pts": 0.0,
+        "m1_bar_spread_2026_median_pts": 5.0,
+        "m1_bar_spread_2026_avg_pts": 4.7582,
+        "spread_mismatch_flag": "ALIGNED"
+      },
+      "data_regimes": {
+        "bar_only_before_utc": "2026-01-13T00:00:00+00:00",
+        "tick_and_bar_from_utc": "2026-01-13T00:00:00+00:00",
+        "m1_bar_only_rows": 3134252,
+        "m1_tick_covered_rows": 322313,
+        "extreme_move_flagged_m1_bars": 40,
+        "synthetic_ticks_generated": false
+      },
+      "manifest_sha256": {
+        "M1": "0e42ae4e8fb6f43b55a3adcaae6fa4c5e382dfb7c9e41dc325398ba8b59415f9",
+        "M5": "0e817cb5caf8622b04548d18099fff0964b65063c08a749de81de4617aef781d",
+        "M15": "cae24df801bc3d6e5df026c1fa43531f69952675aac770600ac516a79c58c270",
+        "M30": "f2fb32e368ce47ab378444294bd0ef456e67e805d3fcd4cd703aa4c9b2f35fd4",
+        "H1": "21d6153a0a534c2b38fc8d3664e00736f29da8b377e1840c0135d4d2bfe6144f",
+        "H4": "25d24f3887c7bae1a6fc8caff92c10a1d2a5bad104a45c94a67a3ba08a7c0ec3",
+        "D1": "b223bd19d5ba09f43468fe7d9bb9be30d0daeb3391e22fa73f4e68b7d7db1cee"
+      }
+    },
+    "EURUSD": {
+      "canonical_instrument": "EURUSD",
+      "mt5_symbol": "EURUSDr",
+      "backtest_readiness": "BACKTEST_READY",
+      "sample_regime": "FULL_SAMPLE",
+      "spec_verification": "VERIFIED_LIVE_MT5_AND_REGISTRY",
+      "spec_mismatches": [],
+      "contract_specs": {
+        "contract_size": 100000.0,
+        "digits": 5,
+        "point": 1e-05,
+        "trade_tick_size": 1e-05,
+        "trade_tick_value": 1.0,
+        "volume_min": 0.01,
+        "volume_max": 200.0,
+        "volume_step": 0.01,
+        "swap_mode": 1,
+        "swap_long": -5.9,
+        "swap_short": 0.0,
+        "swap_rollover3days": 3
+      },
+      "costs": {
+        "commission_per_lot_per_side_usd": 3.5,
+        "commission_per_lot_round_turn_usd": 7.0,
+        "commission_verification_status": "VERIFIED_EXNESS_RAW",
+        "tick_spread_median_pts": 0.0,
+        "tick_spread_avg_pts": 0.3232,
+        "spread_median_price_units": 0.0,
+        "spread_median_usd_per_lot": 0.0,
+        "m1_bar_spread_all_median_pts": 0.0,
+        "m1_bar_spread_2026_median_pts": 0.0,
+        "m1_bar_spread_2026_avg_pts": 0.9172,
+        "spread_mismatch_flag": "ALIGNED"
+      },
+      "data_regimes": {
+        "bar_only_before_utc": "2026-01-13T00:00:00+00:00",
+        "tick_and_bar_from_utc": "2026-01-13T00:00:00+00:00",
+        "m1_bar_only_rows": 6931999,
+        "m1_tick_covered_rows": 339357,
+        "extreme_move_flagged_m1_bars": 0,
+        "synthetic_ticks_generated": false
+      },
+      "manifest_sha256": {
+        "M1": "33b8ccd4d217735f955a612fdfa62f42a0d0b2dbc388ca32cb98505140814f4d",
+        "M5": "b79a8f878fb8edf9f21b182dda55548be427e935daf0bead54e2858f4e584278",
+        "M15": "e9a4268b740f4f886391159805640ce55f1ec1303606fa90944be8135e55ab29",
+        "M30": "7f434e050f8704a8091be3552f501a47a7beaa1e3283342b208de3875d19d2b2",
+        "H1": "802355677c6540cee3bb0178d05d77f1e3ae21a3e366731e9b5ceaf672ee6b45",
+        "H4": "08f2d04841ad07cd7b167d618078d49a26835afbb534ff3f1e83d4225f8132a9",
+        "D1": "3f7a267ddd8f1a15d3957dda828333cf1964f7c4bb0576723f81de6d081028c9"
+      }
+    },
+    "GBPUSD": {
+      "canonical_instrument": "GBPUSD",
+      "mt5_symbol": "GBPUSDr",
+      "backtest_readiness": "BACKTEST_READY",
+      "sample_regime": "FULL_SAMPLE",
+      "spec_verification": "VERIFIED_LIVE_MT5_AND_REGISTRY",
+      "spec_mismatches": [],
+      "contract_specs": {
+        "contract_size": 100000.0,
+        "digits": 5,
+        "point": 1e-05,
+        "trade_tick_size": 1e-05,
+        "trade_tick_value": 1.0,
+        "volume_min": 0.01,
+        "volume_max": 200.0,
+        "volume_step": 0.01,
+        "swap_mode": 1,
+        "swap_long": -1.8,
+        "swap_short": -0.8,
+        "swap_rollover3days": 3
+      },
+      "costs": {
+        "commission_per_lot_per_side_usd": 3.5,
+        "commission_per_lot_round_turn_usd": 7.0,
+        "commission_verification_status": "VERIFIED_EXNESS_RAW",
+        "tick_spread_median_pts": 1.0,
+        "tick_spread_avg_pts": 1.2142,
+        "spread_median_price_units": 1e-05,
+        "spread_median_usd_per_lot": 1.0,
+        "m1_bar_spread_all_median_pts": 0.0,
+        "m1_bar_spread_2026_median_pts": 1.0,
+        "m1_bar_spread_2026_avg_pts": 2.1137,
+        "spread_mismatch_flag": "ALIGNED"
+      },
+      "data_regimes": {
+        "bar_only_before_utc": "2026-01-13T00:00:00+00:00",
+        "tick_and_bar_from_utc": "2026-01-13T00:00:00+00:00",
+        "m1_bar_only_rows": 6610771,
+        "m1_tick_covered_rows": 339068,
+        "extreme_move_flagged_m1_bars": 0,
+        "synthetic_ticks_generated": false
+      },
+      "manifest_sha256": {
+        "M1": "4ed6701d270c9987eac6ffd71c08524be453b4e337483e8eaf0c34d95f29ff4e",
+        "M5": "a59b4b4a365110034f445c000f904cbc46e3c685276a7f1a64a7ca3fadaa28a0",
+        "M15": "efbb9433f96964acbe3ae8ab5ddfce7084891e0ceae4a54ae8119721c2d3a44b",
+        "M30": "10ca7819815f2de8b9daf7f4ebcd46418e3adb8cc09322ae0d11401912ff1637",
+        "H1": "df5c86ead1335969b78332812d79f0ec982849c69a5b09644f5d7283980149df",
+        "H4": "8e1290ff60e9b2137508855051533bda9ae1f52eaa5c7eadc6ec73a7fb0f47b7",
+        "D1": "aeccf5c4a37947599942da505e0c0ef7688d294b0fd6629a71293c064adb14c1"
+      }
+    }
+  }
+}

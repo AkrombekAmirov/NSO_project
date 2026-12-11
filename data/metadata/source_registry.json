@@ -1,0 +1,15 @@
+{
+  "generated_at_utc": "2026-12-09T06:40:39.943382+00:00",
+  "sources": [
+    {
+      "source_id": "exness_mt5_demo",
+      "provider": "Exness",
+      "platform": "MetaTrader 5",
+      "server": "Exness-MT5Trial15",
+      "account_trade_mode": "DEMO",
+      "timezone": "UTC",
+      "immutable_raw": true,
+      "external_merged": false
+    }
+  ]
+}

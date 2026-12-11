@@ -1,0 +1,134 @@
+{
+  "updated_at_utc": "2026-12-10T13:12:32Z",
+  "milestones": [
+    {
+      "id": "MILESTONE_00",
+      "title": "Repository, Feature Dictionary & Data Semantics Audit"
+    },
+    {
+      "id": "MILESTONE_01",
+      "title": "Complete Mathematical Specifications for All 20 Models"
+    },
+    {
+      "id": "MILESTONE_02",
+      "title": "Common Alpha Model Interface and Registry"
+    },
+    {
+      "id": "MILESTONE_03",
+      "title": "Models 01-05 Implementation & Verification"
+    },
+    {
+      "id": "MILESTONE_04",
+      "title": "Models 06-10 Implementation & Verification"
+    },
+    {
+      "id": "MILESTONE_05",
+      "title": "Models 11-15 Implementation & Verification"
+    },
+    {
+      "id": "MILESTONE_06",
+      "title": "Models 16-20 Implementation & Verification"
+    },
+    {
+      "id": "MILESTONE_07",
+      "title": "Complete Mathematical Validation Gate"
+    },
+    {
+      "id": "MILESTONE_08",
+      "title": "Complete Causality and CPU/GPU Parity Validation Gate"
+    },
+    {
+      "id": "MILESTONE_09",
+      "title": "Final Documentation and Project Audit"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "M00_T01_REPO_INSPECTION",
+      "milestone": "MILESTONE_00",
+      "title": "Repository structure, Git availability & Phase 1 code inspection",
+      "status": "COMPLETED",
+      "checkpoint_id": "CP_001_20261210T130945Z_REPO_INSPECTION",
+      "completed_at_utc": "2026-12-10T13:09:45Z"
+    },
+    {
+      "task_id": "M00_T02_FEATURE_DICTIONARY",
+      "milestone": "MILESTONE_00",
+      "title": "Complete Phase 1 Order Flow bar & 18-feature dictionary specification",
+      "status": "COMPLETED",
+      "checkpoint_id": "CP_002_20261210T131049Z_FEATURE_DICTIONARY",
+      "completed_at_utc": "2026-12-10T13:10:49Z"
+    },
+    {
+      "task_id": "M00_T03_DATA_SEMANTICS_AUDIT",
+      "milestone": "MILESTONE_00",
+      "title": "Forensic audit of on-disk BTCUSDT Parquet bars, gaps, aggressor flags & GPU float32 bounds",
+      "status": "COMPLETED",
+      "checkpoint_id": "CP_003_20261210T131232Z_MILESTONE_00_COMPLETE",
+      "completed_at_utc": "2026-12-10T13:12:32Z"
+    },
+    {
+      "task_id": "M01_T01_MATH_SPECS_20_MODELS",
+      "milestone": "MILESTONE_01",
+      "title": "Complete mathematical specifications for all 20 Phase 2A Order Flow models",
+      "status": "IN_PROGRESS",
+      "checkpoint_id": null
+    },
+    {
+      "task_id": "M02_T01_SHARED_INTERFACE_REGISTRY",
+      "milestone": "MILESTONE_02",
+      "title": "Common alpha model interface, causality/parity test harness & model registry",
+      "status": "PENDING",
+      "checkpoint_id": null
+    },
+    {
+      "task_id": "M03_BATCH_1_MODELS_01_05",
+      "milestone": "MILESTONE_03",
+      "title": "Implement & verify Models 01-05 (code + unit + causality + CPU/GPU parity)",
+      "status": "PENDING",
+      "checkpoint_id": null
+    },
+    {
+      "task_id": "M04_BATCH_2_MODELS_06_10",
+      "milestone": "MILESTONE_04",
+      "title": "Implement & verify Models 06-10 (code + unit + causality + CPU/GPU parity)",
+      "status": "PENDING",
+      "checkpoint_id": null
+    },
+    {
+      "task_id": "M05_BATCH_3_MODELS_11_15",
+      "milestone": "MILESTONE_05",
+      "title": "Implement & verify Models 11-15 (code + unit + causality + CPU/GPU parity)",
+      "status": "PENDING",
+      "checkpoint_id": null
+    },
+    {
+      "task_id": "M06_BATCH_4_MODELS_16_20",
+      "milestone": "MILESTONE_06",
+      "title": "Implement & verify Models 16-20 (code + unit + causality + CPU/GPU parity)",
+      "status": "PENDING",
+      "checkpoint_id": null
+    },
+    {
+      "task_id": "M07_FULL_MATH_VALIDATION",
+      "milestone": "MILESTONE_07",
+      "title": "Complete cross-model mathematical validation gate",
+      "status": "PENDING",
+      "checkpoint_id": null
+    },
+    {
+      "task_id": "M08_FULL_CAUSALITY_PARITY_GATE",
+      "milestone": "MILESTONE_08",
+      "title": "Complete 20-model causality and CPU/GPU parity validation gate",
+      "status": "PENDING",
+      "checkpoint_id": null
+    },
+    {
+      "task_id": "M09_FINAL_DOCS_PROJECT_AUDIT",
+      "milestone": "MILESTONE_09",
+      "title": "Final documentation and full project audit",
+      "status": "PENDING",
+      "checkpoint_id": null
+    }
+  ]
+}
